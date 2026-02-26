@@ -67,16 +67,47 @@ public class Sudoku implements Playable {
 
     private Boolean checkRows(){
         // TODO Return true if there is no error related to rows;
-        return false;
+        for (int num = 1; num <= 9; num ++){
+            for (int i = 0; i < 9; i++){
+                int contador = 0;
+                for (int j = 0; j< 9; j++){
+                    if(num == this.matrix[i][j])contador++;
+                    if(contador > 1){
+                    return false;
+                    }
+                }
+            }
+
+        }
+        return true;
     }
 
     private Boolean checkCols(){
         // TODO Return true if there is no error related to columns;
-        return false;
+for (int num = 1; num <= 9; num ++){
+            for (int j = 0; j < 9; j++){
+                int contador = 0;
+                for (int i = 0; i < 9; i++){
+                    if(num == this.matrix[j][i])contador++;
+                    if(contador > 1){
+                    return false;
+                    }
+                }
+            }
+
+        }
+        return true;
     }
+
 
     private Boolean checkSquares(){
         // TODO Return true if there is no error related to squares;
+        for (int num = 1; num <= 9; num ++){
+            for (int cuadrado = 0; cuadrado < 9; cuadrado++){
+                
+            }
+        }
+
         return false;
     }
 
