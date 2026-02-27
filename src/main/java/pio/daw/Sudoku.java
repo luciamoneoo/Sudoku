@@ -104,22 +104,51 @@ for (int num = 1; num <= 9; num ++){
         // TODO Return true if there is no error related to squares;
         for (int num = 1; num <= 9; num ++){
             for (int cuadrado = 0; cuadrado < 9; cuadrado++){
+                int iMin = 3 * (cuadrado / 3); // --> empieza en 3 
+                int jMin = 3 * (cuadrado % 3); // --> empieza en 3 
+                for(int i = iMin; i < iMin + 3; i++){
+                    int contador = 0; // se usa el contador para que si > 1 signifique que hay un n umero repetido
+                    for(int j = jMin; j < iMin + 3; j++){
+                        if(num == this.matrix[i][j]) contador++;
+                        if(contador > 1){
+                            return false;
+                        }
+                    }
+                }
                 
             }
         }
 
-        return false;
+        return true;
     }
 
     @Override
     public void nextRound(String userInput) throws InvalidUserInputException, InvalidMovementException {
         // TODO Auto-generated method stub
+        //1. crear sudoku input
+        //2. obtener pos, col y val del sudoku imput
+        //3. obtener valor actual
+        //4. actualixar matriz
+        //5. hacer chequeos
+        //6. si todo va bien --> guardo cambio( en la lista de cambios) y salgo; todo mal -->deshacer cambio y loanzar exceoción
+
+       SudokuInput input = inputFromString(userInput);
+       int currentValue = this.matrix[input.row()][input.col()];
+       SudokuIput currentInput = new SudokuInput(input.row(), input.col(), currentValue);
+       SudokuChange change = new SudokuChange(currentInput, input);
+       this.changes.add(change);
+       this.matrix[input.row()][input.col()] = input.value();
+       if(!this.checkRows() || !this.checkCols() || !this.checkSquares()){
+            this.undo();
+            throw new InvalidMovementException(userInput, "Asegurate de no repeti números");
+       }
         
     }
 
     @Override
     public void printRules() {
         // TODO Auto-generated method stub
+
     }
 
     @Override
