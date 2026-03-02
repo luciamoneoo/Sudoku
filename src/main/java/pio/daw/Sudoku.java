@@ -1,12 +1,64 @@
 package pio.daw;
-
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+
 
 public class Sudoku implements Playable {
     private Integer[][] matrix; // Holds info about the number in the sudoku
     private List<SudokuChange> changes; // Register every change
     private Boolean isFinish = false;
     private Boolean playerWin = false;
+    Byte[][] tablero;
+
+    private static SudokuInput inputFromString(String input) throws Playable.InvalidUserInputException {
+        char rowValue = Character.toUpperCase(input.charAt(0));//por si lo pone en minusculas que no de problema
+            char colValue = input.charAt(1);
+            char n = input.charAt(2);
+
+            if (input == null || input.length() != 3) {
+            throw new Playable.InvalidUserInputException(input, "El formato debe tener 3 valores. Ejemplo: B37");
+            }
+            
+            if (!Character.isLetter(rowValue)) {
+            throw new Playable.InvalidUserInputException(input, "El primer valor debe ser una letra (A-I).");
+            }
+
+            if (!Character.isDigit(colValue) || !Character.isDigit(n)) {
+            throw new Playable.InvalidUserInputException(input, "El segundo y tercer valor deben ser numeros(1-9)");
+            }
+
+            int row = rowMap.get(rowValue); //coge la letra y lo convierte en el indice que le hemos puesto en el rowmap
+            int col = Character.getNumericValue(colValue) - 1;
+            int value = Character.getNumericValue(n);
+
+           
+          this(row, col, value);
+
+          return new SudokuInput(input);
+   
+
+        }
+    
+    
+        
+        
+    
+
+     private final static Map<Character,Integer> rowMap = Map.of( //para pasar la letra de la fila a un indice 0-8. NO CONVIERTE LETRAS EN NUMEROS
+        'A',0,
+        'B',1,
+        'C',2,
+        'D',3,
+        'E',4,
+        'F',5,
+        'G',6,
+        'H',7,
+        'I',8
+
+     );
+
 
     /**
      * Data structure to store information about changes accesible
@@ -24,44 +76,111 @@ public class Sudoku implements Playable {
         }
     }
 
-    private record SudokuChange(SudokuInput before, SudokuInput after) {
-    }
+   private record SudokuChange(SudokuInput before, SudokuInput after) {}
 
     public Sudoku(){
         //TODO Create a Sudoku with the matrix fill with 0 and an empty list of changes;
+
+        this.matrix = new Integer[9][9]; //inicializacion
+        this.changes = new ArrayList<>();
+
+            for(Integer[] row: this.matrix){
+            Arrays.fill(row, 0);
+        }
     }
+       /* otra opcion: for(int row=0; row<9;row++){
+                            for(int col =0;col<9;col++){
+                            this.tablero[row][col]=0;}
+                            
+                            } 
+        */
 
     public Sudoku(String sudokuString){
         //TODO Create a sudoku from a string of len 9x9 where every 9 chars correspond to a row
+
+
+        for(Integer i = 0; i < 9; i++){
+            for(Integer j = 0; j < 9; j++){
+                Integer strPos = i * 9 + j;
+                Integer val = Integer.parseInt(sudokuString.substring(strPos, strPos+1));
+                this.matrix[i][j] = val;
+            }
+        }
     }
 
     @Override
     public Boolean isFinished() {
         // TODO Auto-generated method stub
-        return null;
+        if (this.isFinish) return true;
+        for(int i=0; i<9;i++){
+            for(int j=0;j<9;i++){
+                if(0== this.matrix[i][j]){
+                    
+                    return false;
+                }
+            }
+        }
+        
+
+        return true;
     }
+
 
     @Override
     public Boolean didPlayerWin() {
         // TODO Auto-generated method stub
-        return null;
+        return this.isFinished && !this.surrender;
     }
 
     @Override
     public void surrender() {
         // TODO Auto-generated method stub
+
+        this.isFinish = true;
+        this.surrender = true;
         
     }
 
     @Override
     public void renderToConsole() {
         // TODO Auto-generated method stub
+
+        String[] filas = {"A","B","C","D","E","F","G","H","I"}; //para poner la letra de cada fila al lado de cada una
+
+        //filas: poner la letra de cada fila para que el usuario sepa cual es
+         for (int row = 0; row < 9; row++){
+            System.out.println(filas[row] + " ");
+         
+        }
+        //columnas: si vale 0 pongo un . para indicar hueco
+         for (int col = 0; col < 9 ; col++){
+            if(tablero[row][col] == 0){
+                System.out.println(". ");
+            }
+            else{
+                System.out.println(tablero[row][col] + " ");
+            }
+        
+        //separar visualmente los 3x3 con --- |?
+
+            }
+        
         
     }
+
+
 
     @Override
     public void undo() {
         // TODO Auto-generated method stub
+        if(this.changes.isEmpty()) return;
+
+        SudokuChange lastChage = this.changes.removeLast();
+        int row = lastChange.before().row();
+        int col = lastChange.before().col();
+        int val = lastChange.before().value();
+        this.matrix[row][col] = val;
+
         
     }
 
@@ -134,7 +253,7 @@ for (int num = 1; num <= 9; num ++){
 
        SudokuInput input = inputFromString(userInput);
        int currentValue = this.matrix[input.row()][input.col()];
-       SudokuIput currentInput = new SudokuInput(input.row(), input.col(), currentValue);
+       SudokuInput currentInput = new SudokuInput(input.row(), input.col(), currentValue);
        SudokuChange change = new SudokuChange(currentInput, input);
        this.changes.add(change);
        this.matrix[input.row()][input.col()] = input.value();
@@ -154,6 +273,8 @@ for (int num = 1; num <= 9; num ++){
     @Override
     public String toString() {
         // TODO Convert the sudoku matrix in a one line string of len 9x9;
+
+        this.matrix.toString();
         return "";
     }
 
